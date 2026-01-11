@@ -36,6 +36,9 @@
 </div>
 
 <script type="text/javascript">
+  // Expose SECOND_BASE_URL to JavaScript for multi-instance NFC support
+  window.OPENSPOOLMAN_SECOND_BASE_URL = "{{ SECOND_BASE_URL if SECOND_BASE_URL else '' }}";
+
   function writeNFC() {
     // Update user message
     const messageBox = document.getElementById("message");
@@ -43,12 +46,33 @@
     messageBox.textContent = "Bring NFC Tag closer to the phone...";
     if ('NDEFReader' in window) {
       const ndef = new NDEFReader();
+      
+      // Build URL records for NFC tag
+      const baseUrl = "{{ BASE_URL }}".replace(/\/$/, ""); // Remove trailing slash
+      const tagId = "{{ myuuid }}";
+      const url1 = `${baseUrl}/spool_info?tag_id=${tagId}`;
+      
+      // Prepare records array
+      const records = [{ recordType: "url", data: url1 }];
+      
+      // If SECOND_BASE_URL is defined, add second record for multi-instance support
+      if (window.OPENSPOOLMAN_SECOND_BASE_URL && window.OPENSPOOLMAN_SECOND_BASE_URL.trim() !== "") {
+        const secondBaseUrl = window.OPENSPOOLMAN_SECOND_BASE_URL.replace(/\/$/, ""); // Remove trailing slash
+        const url2 = `${secondBaseUrl}/spool_info?tag_id=${tagId}`;
+        records.push({ recordType: "url", data: url2 });
+      }
+      
       // Attempt to write the NFC tag
       ndef.write({
-        records: [{recordType: "url", data: "{{ BASE_URL }}/spool_info?tag_id={{ myuuid }}"}],
+        records: records,
       }).then(() => {
         messageBox.className = "alert alert-success text-center";
-        messageBox.textContent = "✅ Message successfully written to the NFC tag!";
+        const recordCount = records.length;
+        if (recordCount > 1) {
+          messageBox.textContent = `✅ Multi-instance NFC tag written successfully (${recordCount} URLs)!`;
+        } else {
+          messageBox.textContent = "✅ Message successfully written to the NFC tag!";
+        }
       }).catch(error => {
         messageBox.className = "alert alert-danger text-center";
         messageBox.textContent = "❌ Write failed. Please try again: " + error;

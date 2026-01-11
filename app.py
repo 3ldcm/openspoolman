@@ -9,6 +9,7 @@ from flask import Flask, request, render_template, redirect, url_for
 
 from config import (
     BASE_URL,
+    SECOND_BASE_URL,
     AUTO_SPEND,
     SPOOLMAN_BASE_URL,
     EXTERNAL_SPOOL_AMS_ID,
@@ -57,6 +58,7 @@ def fronted_utilities():
     AMS_MODELS_BY_ID=ams_models_by_id,
     color_is_dark=color_is_dark,
     BASE_URL=BASE_URL,
+    SECOND_BASE_URL=SECOND_BASE_URL,
     EXTERNAL_SPOOL_AMS_ID=EXTERNAL_SPOOL_AMS_ID,
     EXTERNAL_SPOOL_ID=EXTERNAL_SPOOL_ID,
     PRINTER_MODEL=printer_model,

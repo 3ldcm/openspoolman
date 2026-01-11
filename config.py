@@ -31,6 +31,7 @@ def _env_to_int(name: str, default: int) -> int:
 
 
 BASE_URL = os.getenv("OPENSPOOLMAN_BASE_URL")  # Where will this app be accessible
+SECOND_BASE_URL = os.getenv("OPENSPOOLMAN_SECOND_BASE_URL")  # Optional: Second instance URL for multi-instance NFC support
 PRINTER_ID = (os.getenv("PRINTER_ID") or "").upper()  # Printer serial number - Run init_bambulab.py
 PRINTER_CODE = os.getenv("PRINTER_ACCESS_CODE")  # Printer access code - Run init_bambulab.py
 PRINTER_IP = os.getenv("PRINTER_IP")  # Printer local IP address - Check wireless on printer
