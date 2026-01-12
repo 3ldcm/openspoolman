@@ -53,13 +53,26 @@
       const url1 = `${baseUrl}/spool_info?tag_id=${tagId}`;
       
       // Prepare records array
-      const records = [{ recordType: "url", data: url1 }];
+      const records = [];
       
-      // If SECOND_BASE_URL is defined, add second record for multi-instance support
+      // If SECOND_BASE_URL is defined, add a text record first to force Android selection menu
       if (window.OPENSPOOLMAN_SECOND_BASE_URL && window.OPENSPOOLMAN_SECOND_BASE_URL.trim() !== "") {
+        // Add a text record at the beginning to trigger Android's chooser dialog
+        records.push({ 
+          recordType: "text", 
+          data: "Sélectionner l'imprimante :" 
+        });
+        
+        // Add first URL record
+        records.push({ recordType: "url", data: url1 });
+        
+        // Add second URL record for multi-instance support
         const secondBaseUrl = window.OPENSPOOLMAN_SECOND_BASE_URL.replace(/\/$/, ""); // Remove trailing slash
         const url2 = `${secondBaseUrl}/spool_info?tag_id=${tagId}`;
         records.push({ recordType: "url", data: url2 });
+      } else {
+        // Single instance mode - just add the URL
+        records.push({ recordType: "url", data: url1 });
       }
       
       // Attempt to write the NFC tag
